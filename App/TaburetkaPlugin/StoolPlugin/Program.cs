@@ -8,6 +8,9 @@ namespace StoolPlugin
     /// </summary>
     internal static class Program
     {
+        /// <summary>
+        /// Запускает главную форму плагина.
+        /// </summary>
         [STAThread]
         private static void Main()
         {
