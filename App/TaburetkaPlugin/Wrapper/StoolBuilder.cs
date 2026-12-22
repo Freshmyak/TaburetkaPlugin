@@ -31,15 +31,16 @@ namespace Wrapper
 
         /// <summary>
         /// Обёртка над COM API «КОМПАС-3D».
+        /// Создаётся при первом построении модели, чтобы
+        /// конструктор формы не обращался к COM в дизайнере.
         /// </summary>
-        private readonly KompasWrapper _wrapper;
+        private KompasWrapper _wrapper;
 
         /// <summary>
-        /// Инициализирует строитель и создаёт обёртку API.
+        /// Инициализирует строитель без подключения к API.
         /// </summary>
         public StoolBuilder()
         {
-            _wrapper = new KompasWrapper();
         }
 
         /// <summary>
@@ -51,7 +52,8 @@ namespace Wrapper
         /// </param>
         public void Build(StoolParameters parameters)
         {
-            _wrapper.CreateDocument();
+            KompasWrapper wrapper = GetWrapper();
+            wrapper.CreateDocument();
             BuildSeat(parameters);
             BuildLeg(parameters);
             BuildLegsArray(parameters);
@@ -61,7 +63,22 @@ namespace Wrapper
                 BuildStretchers(parameters);
             }
 
-            _wrapper.FitView();
+            wrapper.FitView();
+        }
+
+        /// <summary>
+        /// Возвращает обёртку API, создавая её при первом
+        /// обращении.
+        /// </summary>
+        /// <returns>Экземпляр обёртки API.</returns>
+        private KompasWrapper GetWrapper()
+        {
+            if (_wrapper == null)
+            {
+                _wrapper = new KompasWrapper();
+            }
+
+            return _wrapper;
         }
 
         /// <summary>

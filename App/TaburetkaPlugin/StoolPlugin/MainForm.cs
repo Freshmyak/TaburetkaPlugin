@@ -274,8 +274,7 @@ namespace StoolPlugin
                 StoolParameters.MaxStretcherHeight);
             _stretcherThicknessLimitLabel.Text = FormatRange(
                 StoolParameters.MinStretcherThickness,
-                StoolParameters.MaxStretcherThickness)
-                + " (tc ≤ d)";
+                StoolParameters.MaxStretcherThickness);
         }
 
         /// <summary>

@@ -14,9 +14,9 @@ namespace StoolPlugin
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        /// Группа основных параметров модели.
+        /// Группа названий параметров модели.
         /// </summary>
-        private GroupBox _parametersGroupBox;
+        private GroupBox _namesGroupBox;
 
         /// <summary>
         /// Подпись параметра высоты табуретки.
@@ -54,6 +54,11 @@ namespace StoolPlugin
         private Label _stretcherThicknessNameLabel;
 
         /// <summary>
+        /// Группа полей ввода значений параметров.
+        /// </summary>
+        private GroupBox _inputsGroupBox;
+
+        /// <summary>
         /// Поле ввода высоты табуретки.
         /// </summary>
         private TextBox _heightTextBox;
@@ -87,6 +92,11 @@ namespace StoolPlugin
         /// Поле ввода толщины царги.
         /// </summary>
         private TextBox _stretcherThicknessTextBox;
+
+        /// <summary>
+        /// Группа допустимых ограничений параметров.
+        /// </summary>
+        private GroupBox _limitsGroupBox;
 
         /// <summary>
         /// Подпись допустимого диапазона высоты.
@@ -189,7 +199,7 @@ namespace StoolPlugin
         /// </summary>
         private void InitializeComponent()
         {
-            this._parametersGroupBox = new GroupBox();
+            this._namesGroupBox = new GroupBox();
             this._heightNameLabel = new Label();
             this._widthNameLabel = new Label();
             this._depthNameLabel = new Label();
@@ -197,6 +207,7 @@ namespace StoolPlugin
             this._thicknessNameLabel = new Label();
             this._stretcherHeightNameLabel = new Label();
             this._stretcherThicknessNameLabel = new Label();
+            this._inputsGroupBox = new GroupBox();
             this._heightTextBox = new TextBox();
             this._widthTextBox = new TextBox();
             this._depthTextBox = new TextBox();
@@ -204,6 +215,7 @@ namespace StoolPlugin
             this._thicknessTextBox = new TextBox();
             this._stretcherHeightTextBox = new TextBox();
             this._stretcherThicknessTextBox = new TextBox();
+            this._limitsGroupBox = new GroupBox();
             this._heightLimitLabel = new Label();
             this._widthLimitLabel = new Label();
             this._depthLimitLabel = new Label();
@@ -212,28 +224,309 @@ namespace StoolPlugin
             this._stretcherHeightLimitLabel = new Label();
             this._stretcherThicknessLimitLabel = new Label();
             this._sectionGroupBox = new GroupBox();
-            this._roundSectionRadioButton =
-                new RadioButton();
-            this._squareSectionRadioButton =
-                new RadioButton();
+            this._roundSectionRadioButton = new RadioButton();
+            this._squareSectionRadioButton = new RadioButton();
             this._stretchersGroupBox = new GroupBox();
             this._addStretchersCheckBox = new CheckBox();
             this._stretchersHintLabel = new Label();
             this._buildButton = new Button();
             this._statusStrip = new StatusStrip();
             this._statusLabel = new ToolStripStatusLabel();
-            this._parametersGroupBox.SuspendLayout();
+
+            this._namesGroupBox.SuspendLayout();
+            this._inputsGroupBox.SuspendLayout();
+            this._limitsGroupBox.SuspendLayout();
             this._sectionGroupBox.SuspendLayout();
             this._stretchersGroupBox.SuspendLayout();
             this._statusStrip.SuspendLayout();
             this.SuspendLayout();
-            this.InitializeParametersGroupBox();
-            this.InitializeSectionGroupBox();
-            this.InitializeStretchersGroupBox();
-            this.InitializeBuildButton();
-            this.InitializeStatusStrip();
-            this.ClientSize = new Size(748, 286);
-            this.Controls.Add(this._parametersGroupBox);
+
+            this._heightNameLabel.AutoSize = true;
+            this._heightNameLabel.Location = new Point(10, 37);
+            this._heightNameLabel.Name = "_heightNameLabel";
+            this._heightNameLabel.TabIndex = 0;
+            this._heightNameLabel.Text = "Высота табуретки H:";
+
+            this._heightTextBox.Location = new Point(58, 33);
+            this._heightTextBox.Name = "_heightTextBox";
+            this._heightTextBox.Size = new Size(128, 22);
+            this._heightTextBox.TabIndex = 0;
+            this._heightTextBox.TextAlign = HorizontalAlignment.Right;
+
+            this._heightLimitLabel.AutoSize = true;
+            this._heightLimitLabel.Location = new Point(10, 37);
+            this._heightLimitLabel.Name = "_heightLimitLabel";
+            this._heightLimitLabel.TabIndex = 0;
+            this._heightLimitLabel.Text = "";
+
+            this._widthNameLabel.AutoSize = true;
+            this._widthNameLabel.Location = new Point(10, 68);
+            this._widthNameLabel.Name = "_widthNameLabel";
+            this._widthNameLabel.TabIndex = 1;
+            this._widthNameLabel.Text = "Ширина сиденья W:";
+
+            this._widthTextBox.Location = new Point(58, 64);
+            this._widthTextBox.Name = "_widthTextBox";
+            this._widthTextBox.Size = new Size(128, 22);
+            this._widthTextBox.TabIndex = 1;
+            this._widthTextBox.TextAlign = HorizontalAlignment.Right;
+
+            this._widthLimitLabel.AutoSize = true;
+            this._widthLimitLabel.Location = new Point(10, 68);
+            this._widthLimitLabel.Name = "_widthLimitLabel";
+            this._widthLimitLabel.TabIndex = 1;
+            this._widthLimitLabel.Text = "";
+
+            this._depthNameLabel.AutoSize = true;
+            this._depthNameLabel.Location = new Point(10, 99);
+            this._depthNameLabel.Name = "_depthNameLabel";
+            this._depthNameLabel.TabIndex = 2;
+            this._depthNameLabel.Text = "Глубина сиденья D:";
+
+            this._depthTextBox.Location = new Point(58, 95);
+            this._depthTextBox.Name = "_depthTextBox";
+            this._depthTextBox.Size = new Size(128, 22);
+            this._depthTextBox.TabIndex = 2;
+            this._depthTextBox.TextAlign = HorizontalAlignment.Right;
+
+            this._depthLimitLabel.AutoSize = true;
+            this._depthLimitLabel.Location = new Point(10, 99);
+            this._depthLimitLabel.Name = "_depthLimitLabel";
+            this._depthLimitLabel.TabIndex = 2;
+            this._depthLimitLabel.Text = "";
+
+            this._legNameLabel.AutoSize = true;
+            this._legNameLabel.Location = new Point(10, 130);
+            this._legNameLabel.Name = "_legNameLabel";
+            this._legNameLabel.TabIndex = 3;
+            this._legNameLabel.Text = "Диаметр ножки d:";
+
+            this._legTextBox.Location = new Point(58, 126);
+            this._legTextBox.Name = "_legTextBox";
+            this._legTextBox.Size = new Size(128, 22);
+            this._legTextBox.TabIndex = 3;
+            this._legTextBox.TextAlign = HorizontalAlignment.Right;
+
+            this._legLimitLabel.AutoSize = true;
+            this._legLimitLabel.Location = new Point(10, 130);
+            this._legLimitLabel.Name = "_legLimitLabel";
+            this._legLimitLabel.TabIndex = 3;
+            this._legLimitLabel.Text = "";
+
+            this._thicknessNameLabel.AutoSize = true;
+            this._thicknessNameLabel.Location = new Point(10, 161);
+            this._thicknessNameLabel.Name = "_thicknessNameLabel";
+            this._thicknessNameLabel.TabIndex = 4;
+            this._thicknessNameLabel.Text = "Толщина сиденья t:";
+
+            this._thicknessTextBox.Location = new Point(58, 157);
+            this._thicknessTextBox.Name = "_thicknessTextBox";
+            this._thicknessTextBox.Size = new Size(128, 22);
+            this._thicknessTextBox.TabIndex = 4;
+            this._thicknessTextBox.TextAlign =
+                HorizontalAlignment.Right;
+
+            this._thicknessLimitLabel.AutoSize = true;
+            this._thicknessLimitLabel.Location = new Point(10, 161);
+            this._thicknessLimitLabel.Name = "_thicknessLimitLabel";
+            this._thicknessLimitLabel.TabIndex = 4;
+            this._thicknessLimitLabel.Text = "";
+
+            this._stretcherHeightNameLabel.AutoSize = true;
+            this._stretcherHeightNameLabel.Location =
+                new Point(10, 192);
+            this._stretcherHeightNameLabel.Name =
+                "_stretcherHeightNameLabel";
+            this._stretcherHeightNameLabel.TabIndex = 5;
+            this._stretcherHeightNameLabel.Text = "Высота царги Hc:";
+
+            this._stretcherHeightTextBox.Location =
+                new Point(58, 188);
+            this._stretcherHeightTextBox.Name =
+                "_stretcherHeightTextBox";
+            this._stretcherHeightTextBox.Size = new Size(128, 22);
+            this._stretcherHeightTextBox.TabIndex = 5;
+            this._stretcherHeightTextBox.TextAlign =
+                HorizontalAlignment.Right;
+
+            this._stretcherHeightLimitLabel.AutoSize = true;
+            this._stretcherHeightLimitLabel.Location =
+                new Point(10, 192);
+            this._stretcherHeightLimitLabel.Name =
+                "_stretcherHeightLimitLabel";
+            this._stretcherHeightLimitLabel.TabIndex = 5;
+            this._stretcherHeightLimitLabel.Text = "";
+
+            this._stretcherThicknessNameLabel.AutoSize = true;
+            this._stretcherThicknessNameLabel.Location =
+                new Point(10, 223);
+            this._stretcherThicknessNameLabel.Name =
+                "_stretcherThicknessNameLabel";
+            this._stretcherThicknessNameLabel.TabIndex = 6;
+            this._stretcherThicknessNameLabel.Text =
+                "Толщина царги tc:";
+
+            this._stretcherThicknessTextBox.Location =
+                new Point(58, 219);
+            this._stretcherThicknessTextBox.Name =
+                "_stretcherThicknessTextBox";
+            this._stretcherThicknessTextBox.Size = new Size(128, 22);
+            this._stretcherThicknessTextBox.TabIndex = 6;
+            this._stretcherThicknessTextBox.TextAlign =
+                HorizontalAlignment.Right;
+
+            this._stretcherThicknessLimitLabel.AutoSize = true;
+            this._stretcherThicknessLimitLabel.Location =
+                new Point(10, 223);
+            this._stretcherThicknessLimitLabel.Name =
+                "_stretcherThicknessLimitLabel";
+            this._stretcherThicknessLimitLabel.TabIndex = 6;
+            this._stretcherThicknessLimitLabel.Text = "";
+
+            this._roundSectionRadioButton.AutoSize = true;
+            this._roundSectionRadioButton.Checked = true;
+            this._roundSectionRadioButton.Location =
+                new Point(16, 36);
+            this._roundSectionRadioButton.Name =
+                "_roundSectionRadioButton";
+            this._roundSectionRadioButton.TabIndex = 0;
+            this._roundSectionRadioButton.TabStop = true;
+            this._roundSectionRadioButton.Text = "Круглые";
+            this._roundSectionRadioButton.UseVisualStyleBackColor =
+                true;
+
+            this._squareSectionRadioButton.AutoSize = true;
+            this._squareSectionRadioButton.Location =
+                new Point(116, 36);
+            this._squareSectionRadioButton.Name =
+                "_squareSectionRadioButton";
+            this._squareSectionRadioButton.TabIndex = 1;
+            this._squareSectionRadioButton.Text = "Квадратные";
+            this._squareSectionRadioButton.UseVisualStyleBackColor =
+                true;
+
+            this._addStretchersCheckBox.AutoSize = true;
+            this._addStretchersCheckBox.Location = new Point(16, 44);
+            this._addStretchersCheckBox.Name =
+                "_addStretchersCheckBox";
+            this._addStretchersCheckBox.TabIndex = 0;
+            this._addStretchersCheckBox.Text = "Добавить царги";
+            this._addStretchersCheckBox.UseVisualStyleBackColor =
+                true;
+
+            this._stretchersHintLabel.ForeColor =
+                SystemColors.GrayText;
+            this._stretchersHintLabel.Location = new Point(16, 74);
+            this._stretchersHintLabel.Name = "_stretchersHintLabel";
+            this._stretchersHintLabel.Size = new Size(192, 56);
+            this._stretchersHintLabel.TabIndex = 1;
+            this._stretchersHintLabel.Text =
+                "Четыре горизонтальные перемычки под "
+                + "сиденьем между соседними ножками.";
+
+            this._namesGroupBox.Controls.Add(this._heightNameLabel);
+            this._namesGroupBox.Controls.Add(this._widthNameLabel);
+            this._namesGroupBox.Controls.Add(this._depthNameLabel);
+            this._namesGroupBox.Controls.Add(this._legNameLabel);
+            this._namesGroupBox.Controls.Add(
+                this._thicknessNameLabel);
+            this._namesGroupBox.Controls.Add(
+                this._stretcherHeightNameLabel);
+            this._namesGroupBox.Controls.Add(
+                this._stretcherThicknessNameLabel);
+            this._inputsGroupBox.Controls.Add(this._heightTextBox);
+            this._inputsGroupBox.Controls.Add(this._widthTextBox);
+            this._inputsGroupBox.Controls.Add(this._depthTextBox);
+            this._inputsGroupBox.Controls.Add(this._legTextBox);
+            this._inputsGroupBox.Controls.Add(this._thicknessTextBox);
+            this._inputsGroupBox.Controls.Add(
+                this._stretcherHeightTextBox);
+            this._inputsGroupBox.Controls.Add(
+                this._stretcherThicknessTextBox);
+            this._limitsGroupBox.Controls.Add(this._heightLimitLabel);
+            this._limitsGroupBox.Controls.Add(this._widthLimitLabel);
+            this._limitsGroupBox.Controls.Add(this._depthLimitLabel);
+            this._limitsGroupBox.Controls.Add(this._legLimitLabel);
+            this._limitsGroupBox.Controls.Add(
+                this._thicknessLimitLabel);
+            this._limitsGroupBox.Controls.Add(
+                this._stretcherHeightLimitLabel);
+            this._limitsGroupBox.Controls.Add(
+                this._stretcherThicknessLimitLabel);
+            this._sectionGroupBox.Controls.Add(
+                this._roundSectionRadioButton);
+            this._sectionGroupBox.Controls.Add(
+                this._squareSectionRadioButton);
+            this._stretchersGroupBox.Controls.Add(
+                this._addStretchersCheckBox);
+            this._stretchersGroupBox.Controls.Add(
+                this._stretchersHintLabel);
+
+            this._namesGroupBox.Location = new Point(14, 12);
+            this._namesGroupBox.Name = "_namesGroupBox";
+            this._namesGroupBox.Size = new Size(156, 256);
+            this._namesGroupBox.TabIndex = 0;
+            this._namesGroupBox.TabStop = false;
+            this._namesGroupBox.Text = "Название параметров";
+
+            this._inputsGroupBox.Location = new Point(180, 12);
+            this._inputsGroupBox.Name = "_inputsGroupBox";
+            this._inputsGroupBox.Size = new Size(244, 256);
+            this._inputsGroupBox.TabIndex = 1;
+            this._inputsGroupBox.TabStop = false;
+            this._inputsGroupBox.Text =
+                "Поля для ввода значений параметров";
+
+            this._limitsGroupBox.Location = new Point(434, 12);
+            this._limitsGroupBox.Name = "_limitsGroupBox";
+            this._limitsGroupBox.Size = new Size(184, 256);
+            this._limitsGroupBox.TabIndex = 2;
+            this._limitsGroupBox.TabStop = false;
+            this._limitsGroupBox.Text = "Ограничения параметров";
+
+            this._sectionGroupBox.Location = new Point(628, 12);
+            this._sectionGroupBox.Name = "_sectionGroupBox";
+            this._sectionGroupBox.Size = new Size(224, 80);
+            this._sectionGroupBox.TabIndex = 3;
+            this._sectionGroupBox.TabStop = false;
+            this._sectionGroupBox.Text = "Форма сечения ножек";
+
+            this._stretchersGroupBox.Location = new Point(628, 102);
+            this._stretchersGroupBox.Name = "_stretchersGroupBox";
+            this._stretchersGroupBox.Size = new Size(224, 166);
+            this._stretchersGroupBox.TabIndex = 4;
+            this._stretchersGroupBox.TabStop = false;
+            this._stretchersGroupBox.Text = "Царги";
+
+            this._buildButton.Location = new Point(361, 280);
+            this._buildButton.Name = "_buildButton";
+            this._buildButton.Size = new Size(144, 36);
+            this._buildButton.TabIndex = 5;
+            this._buildButton.Text = "Построить";
+            this._buildButton.UseVisualStyleBackColor = true;
+            this._buildButton.Click +=
+                new System.EventHandler(this.BuildButton_Click);
+
+            this._statusStrip.Items.AddRange(
+                new ToolStripItem[] {
+                    this._statusLabel });
+            this._statusStrip.Location = new Point(0, 328);
+            this._statusStrip.Name = "_statusStrip";
+            this._statusStrip.Size = new Size(866, 22);
+            this._statusStrip.SizingGrip = false;
+            this._statusStrip.TabIndex = 6;
+            this._statusStrip.Text = "Строка состояния";
+
+            this._statusLabel.Name = "_statusLabel";
+            this._statusLabel.Size = new Size(126, 17);
+            this._statusLabel.Spring = true;
+            this._statusLabel.Text = "Готово к построению";
+            this._statusLabel.TextAlign = ContentAlignment.MiddleLeft;
+
+            this.ClientSize = new Size(866, 350);
+            this.Controls.Add(this._namesGroupBox);
+            this.Controls.Add(this._inputsGroupBox);
+            this.Controls.Add(this._limitsGroupBox);
             this.Controls.Add(this._sectionGroupBox);
             this.Controls.Add(this._stretchersGroupBox);
             this.Controls.Add(this._buildButton);
@@ -245,8 +538,13 @@ namespace StoolPlugin
             this.Name = "MainForm";
             this.StartPosition = FormStartPosition.CenterScreen;
             this.Text = "Табуретка";
-            this._parametersGroupBox.ResumeLayout(false);
-            this._parametersGroupBox.PerformLayout();
+
+            this._namesGroupBox.ResumeLayout(false);
+            this._namesGroupBox.PerformLayout();
+            this._inputsGroupBox.ResumeLayout(false);
+            this._inputsGroupBox.PerformLayout();
+            this._limitsGroupBox.ResumeLayout(false);
+            this._limitsGroupBox.PerformLayout();
             this._sectionGroupBox.ResumeLayout(false);
             this._sectionGroupBox.PerformLayout();
             this._stretchersGroupBox.ResumeLayout(false);
@@ -255,266 +553,6 @@ namespace StoolPlugin
             this._statusStrip.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
-        }
-
-        /// <summary>
-        /// Создаёт и настраивает группу параметров модели.
-        /// </summary>
-        private void InitializeParametersGroupBox()
-        {
-            this._parametersGroupBox.Controls.Add(
-                this._heightNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._widthNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._depthNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._legNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._thicknessNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._stretcherHeightNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._stretcherThicknessNameLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._heightTextBox);
-            this._parametersGroupBox.Controls.Add(
-                this._widthTextBox);
-            this._parametersGroupBox.Controls.Add(
-                this._depthTextBox);
-            this._parametersGroupBox.Controls.Add(this._legTextBox);
-            this._parametersGroupBox.Controls.Add(
-                this._thicknessTextBox);
-            this._parametersGroupBox.Controls.Add(
-                this._stretcherHeightTextBox);
-            this._parametersGroupBox.Controls.Add(
-                this._stretcherThicknessTextBox);
-            this._parametersGroupBox.Controls.Add(
-                this._heightLimitLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._widthLimitLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._depthLimitLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._legLimitLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._thicknessLimitLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._stretcherHeightLimitLabel);
-            this._parametersGroupBox.Controls.Add(
-                this._stretcherThicknessLimitLabel);
-            this._parametersGroupBox.Location = new Point(12, 12);
-            this._parametersGroupBox.Name = "_parametersGroupBox";
-            this._parametersGroupBox.Size = new Size(460, 242);
-            this._parametersGroupBox.TabIndex = 0;
-            this._parametersGroupBox.TabStop = false;
-            this._parametersGroupBox.Text = "Параметры модели";
-
-            this.ConfigureParameterRow(
-                this._heightNameLabel,
-                this._heightTextBox,
-                this._heightLimitLabel,
-                "height",
-                "Высота табуретки H:",
-                0);
-            this.ConfigureParameterRow(
-                this._widthNameLabel,
-                this._widthTextBox,
-                this._widthLimitLabel,
-                "width",
-                "Ширина сиденья W:",
-                1);
-            this.ConfigureParameterRow(
-                this._depthNameLabel,
-                this._depthTextBox,
-                this._depthLimitLabel,
-                "depth",
-                "Глубина сиденья D:",
-                2);
-            this.ConfigureParameterRow(
-                this._legNameLabel,
-                this._legTextBox,
-                this._legLimitLabel,
-                "leg",
-                "Диаметр ножки d:",
-                3);
-            this.ConfigureParameterRow(
-                this._thicknessNameLabel,
-                this._thicknessTextBox,
-                this._thicknessLimitLabel,
-                "thickness",
-                "Толщина сиденья t:",
-                4);
-            this.ConfigureParameterRow(
-                this._stretcherHeightNameLabel,
-                this._stretcherHeightTextBox,
-                this._stretcherHeightLimitLabel,
-                "stretcherHeight",
-                "Высота царги Hc:",
-                5);
-            this.ConfigureParameterRow(
-                this._stretcherThicknessNameLabel,
-                this._stretcherThicknessTextBox,
-                this._stretcherThicknessLimitLabel,
-                "stretcherThickness",
-                "Толщина царги tc:",
-                6);
-        }
-
-        /// <summary>
-        /// Настраивает одну строку таблицы параметров.
-        /// </summary>
-        /// <param name="nameLabel">Подпись параметра.</param>
-        /// <param name="textBox">Поле ввода значения.</param>
-        /// <param name="limitLabel">Подпись диапазона.</param>
-        /// <param name="baseName">Базовое имя элементов.</param>
-        /// <param name="nameText">Текст подписи параметра.</param>
-        /// <param name="rowIndex">Номер строки сверху вниз.</param>
-        private void ConfigureParameterRow(
-            Label nameLabel,
-            TextBox textBox,
-            Label limitLabel,
-            string baseName,
-            string nameText,
-            int rowIndex)
-        {
-            const int firstRowY = 28;
-            const int rowStep = 29;
-            const int rowHeight = 24;
-            int rowY = firstRowY + (rowIndex * rowStep);
-
-            nameLabel.Location = new Point(10, rowY);
-            nameLabel.Name = "_" + baseName + "NameLabel";
-            nameLabel.Size = new Size(200, rowHeight);
-            nameLabel.TabIndex = rowIndex * 3;
-            nameLabel.Text = nameText;
-            nameLabel.TextAlign = ContentAlignment.MiddleRight;
-
-            textBox.Location = new Point(220, rowY + 2);
-            textBox.Name = "_" + baseName + "TextBox";
-            textBox.Size = new Size(76, 20);
-            textBox.TabIndex = (rowIndex * 3) + 1;
-            textBox.TextAlign = HorizontalAlignment.Right;
-
-            limitLabel.Location = new Point(306, rowY);
-            limitLabel.Name = "_" + baseName + "LimitLabel";
-            limitLabel.Size = new Size(142, rowHeight);
-            limitLabel.TabIndex = (rowIndex * 3) + 2;
-            limitLabel.TextAlign = ContentAlignment.MiddleLeft;
-        }
-
-        /// <summary>
-        /// Создаёт и настраивает группу выбора сечения ножек.
-        /// </summary>
-        private void InitializeSectionGroupBox()
-        {
-            this._sectionGroupBox.Controls.Add(
-                this._roundSectionRadioButton);
-            this._sectionGroupBox.Controls.Add(
-                this._squareSectionRadioButton);
-            this._sectionGroupBox.Location = new Point(484, 12);
-            this._sectionGroupBox.Name = "_sectionGroupBox";
-            this._sectionGroupBox.Size = new Size(252, 76);
-            this._sectionGroupBox.TabIndex = 1;
-            this._sectionGroupBox.TabStop = false;
-            this._sectionGroupBox.Text = "Форма сечения ножек";
-
-            this._roundSectionRadioButton.AutoSize = true;
-            this._roundSectionRadioButton.Checked = true;
-            this._roundSectionRadioButton.Location =
-                new Point(16, 28);
-            this._roundSectionRadioButton.Name =
-                "_roundSectionRadioButton";
-            this._roundSectionRadioButton.TabIndex = 0;
-            this._roundSectionRadioButton.TabStop = true;
-            this._roundSectionRadioButton.Text = "Круглые";
-            this._roundSectionRadioButton.UseVisualStyleBackColor =
-                true;
-
-            this._squareSectionRadioButton.AutoSize = true;
-            this._squareSectionRadioButton.Location =
-                new Point(122, 28);
-            this._squareSectionRadioButton.Name =
-                "_squareSectionRadioButton";
-            this._squareSectionRadioButton.TabIndex = 1;
-            this._squareSectionRadioButton.Text = "Квадратные";
-            this._squareSectionRadioButton.UseVisualStyleBackColor =
-                true;
-        }
-
-        /// <summary>
-        /// Создаёт и настраивает группу параметров царг.
-        /// </summary>
-        private void InitializeStretchersGroupBox()
-        {
-            this._stretchersGroupBox.Controls.Add(
-                this._addStretchersCheckBox);
-            this._stretchersGroupBox.Controls.Add(
-                this._stretchersHintLabel);
-            this._stretchersGroupBox.Location = new Point(484, 98);
-            this._stretchersGroupBox.Name = "_stretchersGroupBox";
-            this._stretchersGroupBox.Size = new Size(252, 112);
-            this._stretchersGroupBox.TabIndex = 2;
-            this._stretchersGroupBox.TabStop = false;
-            this._stretchersGroupBox.Text = "Царги";
-
-            this._addStretchersCheckBox.AutoSize = true;
-            this._addStretchersCheckBox.Location =
-                new Point(16, 28);
-            this._addStretchersCheckBox.Name =
-                "_addStretchersCheckBox";
-            this._addStretchersCheckBox.TabIndex = 0;
-            this._addStretchersCheckBox.Text = "Добавить царги";
-            this._addStretchersCheckBox.UseVisualStyleBackColor =
-                true;
-
-            this._stretchersHintLabel.ForeColor =
-                SystemColors.GrayText;
-            this._stretchersHintLabel.Location =
-                new Point(16, 56);
-            this._stretchersHintLabel.Name = "_stretchersHintLabel";
-            this._stretchersHintLabel.Size = new Size(220, 40);
-            this._stretchersHintLabel.TabIndex = 1;
-            this._stretchersHintLabel.Text =
-                "Четыре горизонтальные перемычки под сиденьем "
-                + "между соседними ножками.";
-        }
-
-        /// <summary>
-        /// Создаёт и настраивает кнопку построения.
-        /// </summary>
-        private void InitializeBuildButton()
-        {
-            this._buildButton.Location = new Point(604, 218);
-            this._buildButton.Name = "_buildButton";
-            this._buildButton.Size = new Size(132, 36);
-            this._buildButton.TabIndex = 3;
-            this._buildButton.Text = "Построить";
-            this._buildButton.UseVisualStyleBackColor = true;
-            this._buildButton.Click += new System.EventHandler(
-                this.BuildButton_Click);
-        }
-
-        /// <summary>
-        /// Создаёт и настраивает строку состояния.
-        /// </summary>
-        private void InitializeStatusStrip()
-        {
-            this._statusStrip.Items.AddRange(
-                new ToolStripItem[] { this._statusLabel });
-            this._statusStrip.Location = new Point(0, 264);
-            this._statusStrip.Name = "_statusStrip";
-            this._statusStrip.Size = new Size(748, 22);
-            this._statusStrip.SizingGrip = false;
-            this._statusStrip.TabIndex = 4;
-            this._statusStrip.Text = "Строка состояния";
-
-            this._statusLabel.Name = "_statusLabel";
-            this._statusLabel.Size = new Size(126, 17);
-            this._statusLabel.Spring = true;
-            this._statusLabel.Text = "Готово к построению";
-            this._statusLabel.TextAlign =
-                ContentAlignment.MiddleLeft;
         }
     }
 }

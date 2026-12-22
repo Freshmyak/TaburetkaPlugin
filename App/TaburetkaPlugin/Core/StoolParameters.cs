@@ -289,23 +289,33 @@ namespace Core
 
         /// <summary>
         /// Получает длину царги вдоль оси X, мм.
+        /// Для круглых ножек царга доходит до центра
+        /// соседней ножки, для квадратных - до её
+        /// внешней грани.
         /// </summary>
         public double StretcherLengthX
         {
             get
             {
-                return ArrayStepX + LegDiameter;
+                return LegSection == LegSectionShape.Round
+                    ? ArrayStepX
+                    : ArrayStepX + LegDiameter;
             }
         }
 
         /// <summary>
         /// Получает длину царги вдоль оси Y, мм.
+        /// Для круглых ножек царга доходит до центра
+        /// соседней ножки, для квадратных - до её
+        /// внешней грани.
         /// </summary>
         public double StretcherLengthY
         {
             get
             {
-                return ArrayStepY + LegDiameter;
+                return LegSection == LegSectionShape.Round
+                    ? ArrayStepY
+                    : ArrayStepY + LegDiameter;
             }
         }
 
@@ -446,8 +456,7 @@ namespace Core
         }
 
         /// <summary>
-        /// Проверяет зависимость размера ножки от высоты
-        /// и толщину царги относительно размера ножки.
+        /// Проверяет зависимость размера ножки от высоты.
         /// </summary>
         /// <returns>Словарь ошибок зависимостей.</returns>
         private Dictionary<string, string> ValidateDependent()
@@ -464,14 +473,6 @@ namespace Core
                     + "размер ножки d должен быть не менее "
                     + $"{minAllowedDiameter} мм "
                     + $"(d >= H / {HeightToDiameterRatio}).";
-            }
-
-            if (AddStretchers
-                && StretcherThickness > LegDiameter)
-            {
-                errors[nameof(StretcherThickness)] =
-                    "Толщина царги tc не должна превышать "
-                    + "размер ножки d (tc <= d).";
             }
 
             return errors;

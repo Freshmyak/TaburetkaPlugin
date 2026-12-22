@@ -35,6 +35,11 @@ namespace Core.Tests
         private const double TestThickness = 40.0;
 
         /// <summary>
+        /// Размер ножки для проверки длин царг, мм.
+        /// </summary>
+        private const double TestLegDiameter = 40.0;
+
+        /// <summary>
         /// Ожидаемая длина ножки, мм.
         /// </summary>
         private const double ExpectedLegLength = 460.0;
@@ -70,14 +75,28 @@ namespace Core.Tests
         private const double ExpectedCenterOffsetY = 140.0;
 
         /// <summary>
-        /// Ожидаемая длина царги вдоль оси X, мм.
+        /// Ожидаемая длина царги вдоль оси X для
+        /// круглых ножек между центрами, мм.
         /// </summary>
-        private const double ExpectedStretcherLengthX = 360.0;
+        private const double ExpectedRoundStretcherLengthX = 320.0;
 
         /// <summary>
-        /// Ожидаемая длина царги вдоль оси Y, мм.
+        /// Ожидаемая длина царги вдоль оси Y для
+        /// круглых ножек между центрами, мм.
         /// </summary>
-        private const double ExpectedStretcherLengthY = 320.0;
+        private const double ExpectedRoundStretcherLengthY = 280.0;
+
+        /// <summary>
+        /// Ожидаемая длина царги вдоль оси X для
+        /// квадратных ножек, мм.
+        /// </summary>
+        private const double ExpectedSquareStretcherLengthX = 360.0;
+
+        /// <summary>
+        /// Ожидаемая длина царги вдоль оси Y для
+        /// квадратных ножек, мм.
+        /// </summary>
+        private const double ExpectedSquareStretcherLengthY = 320.0;
 
         /// <summary>
         /// Высота для проверки зависимости размера ножки, мм.
@@ -95,16 +114,6 @@ namespace Core.Tests
         /// Размер ножки меньше зависимого минимума, мм.
         /// </summary>
         private const double DependentSmallSize = 35.0;
-
-        /// <summary>
-        /// Толщина царги для проверки зависимости tc ≤ d, мм.
-        /// </summary>
-        private const double ThickStretcher = 30.0;
-
-        /// <summary>
-        /// Размер ножки меньше толщины царги, мм.
-        /// </summary>
-        private const double ThinLeg = 20.0;
 
         /// <summary>
         /// Проверяет значения по умолчанию при создании объекта.
@@ -196,10 +205,10 @@ namespace Core.Tests
                     Is.EqualTo(ExpectedCenterOffsetY));
                 Assert.That(
                     parameters.StretcherLengthX,
-                    Is.EqualTo(ExpectedStretcherLengthX));
+                    Is.EqualTo(ExpectedRoundStretcherLengthX));
                 Assert.That(
                     parameters.StretcherLengthY,
-                    Is.EqualTo(ExpectedStretcherLengthY));
+                    Is.EqualTo(ExpectedRoundStretcherLengthY));
             });
         }
 
@@ -553,34 +562,94 @@ namespace Core.Tests
         }
 
         /// <summary>
-        /// Проверяет зависимость толщины царги от размера
-        /// ножки tc ≤ d.
+        /// Проверяет, что для круглых ножек длина царг
+        /// равна расстоянию между центрами соседних ножек.
         /// </summary>
         [TestCase(
-            TestName = "Царги: толщина больше размера ножки")]
-        public void Validate_StretcherThickerThanLeg_ReturnsError()
+            TestName = "Длина царг: круглые ножки до центра")]
+        public void StretcherLengths_RoundLegs_EndAtLegCenter()
         {
             var parameters = new StoolParameters
             {
-                AddStretchers = true,
-                StretcherThickness = ThickStretcher,
-                LegDiameter = ThinLeg,
+                LegSection = LegSectionShape.Round,
+                SeatWidth = TestWidth,
+                SeatDepth = TestDepth,
             };
-
-            Dictionary<string, string> errors = parameters.Validate();
 
             Assert.Multiple(() =>
             {
                 Assert.That(
-                    errors.ContainsKey(
-                        nameof(StoolParameters
-                            .StretcherThickness)),
-                    Is.True);
+                    parameters.StretcherLengthX,
+                    Is.EqualTo(parameters.ArrayStepX));
                 Assert.That(
-                    errors[nameof(StoolParameters
-                        .StretcherThickness)],
-                    Does.Contain("tc <= d"));
+                    parameters.StretcherLengthY,
+                    Is.EqualTo(parameters.ArrayStepY));
+                Assert.That(
+                    parameters.StretcherLengthX,
+                    Is.EqualTo(ExpectedRoundStretcherLengthX));
+                Assert.That(
+                    parameters.StretcherLengthY,
+                    Is.EqualTo(ExpectedRoundStretcherLengthY));
             });
+        }
+
+        /// <summary>
+        /// Проверяет, что для квадратных ножек длина царг
+        /// включает размер ножки, как и ранее.
+        /// </summary>
+        [TestCase(
+            TestName =
+                "Длина царг: квадратные ножки до грани")]
+        public void StretcherLengths_SquareLegs_IncludeLegSize()
+        {
+            var parameters = new StoolParameters
+            {
+                LegSection = LegSectionShape.Square,
+                SeatWidth = TestWidth,
+                SeatDepth = TestDepth,
+            };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(
+                    parameters.StretcherLengthX,
+                    Is.EqualTo(
+                        parameters.ArrayStepX + TestLegDiameter));
+                Assert.That(
+                    parameters.StretcherLengthY,
+                    Is.EqualTo(
+                        parameters.ArrayStepY + TestLegDiameter));
+                Assert.That(
+                    parameters.StretcherLengthX,
+                    Is.EqualTo(ExpectedSquareStretcherLengthX));
+                Assert.That(
+                    parameters.StretcherLengthY,
+                    Is.EqualTo(ExpectedSquareStretcherLengthY));
+            });
+        }
+
+        /// <summary>
+        /// Проверяет, что максимальная толщина царги
+        /// допустима при минимальном размере ножки.
+        /// </summary>
+        [TestCase(
+            TestName =
+                "Царги: максимальная толщина при минимальной ножке")]
+        public void Validate_MaxStretcherThicknessWithMinLeg_IsValid()
+        {
+            var parameters = new StoolParameters
+            {
+                StoolHeight = StoolParameters.MinStoolHeight,
+                LegDiameter = StoolParameters.MinLegDiameter,
+                AddStretchers = true,
+                StretcherHeight = StoolParameters.MaxStretcherHeight,
+                StretcherThickness =
+                    StoolParameters.MaxStretcherThickness,
+            };
+
+            Dictionary<string, string> errors = parameters.Validate();
+
+            Assert.That(errors, Is.Empty);
         }
     }
 }
