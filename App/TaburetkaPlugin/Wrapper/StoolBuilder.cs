@@ -67,6 +67,18 @@ namespace Wrapper
         }
 
         /// <summary>
+        /// Закрывает построенный документ без сохранения,
+        /// если подключение к API уже создано.
+        /// </summary>
+        public void CloseDocument()
+        {
+            if (_wrapper != null)
+            {
+                _wrapper.CloseDocument();
+            }
+        }
+
+        /// <summary>
         /// Возвращает обёртку API, создавая её при первом
         /// обращении.
         /// </summary>

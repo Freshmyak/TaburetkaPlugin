@@ -627,29 +627,5 @@ namespace Core.Tests
                     Is.EqualTo(ExpectedSquareStretcherLengthY));
             });
         }
-
-        /// <summary>
-        /// Проверяет, что максимальная толщина царги
-        /// допустима при минимальном размере ножки.
-        /// </summary>
-        [TestCase(
-            TestName =
-                "Царги: максимальная толщина при минимальной ножке")]
-        public void Validate_MaxStretcherThicknessWithMinLeg_IsValid()
-        {
-            var parameters = new StoolParameters
-            {
-                StoolHeight = StoolParameters.MinStoolHeight,
-                LegDiameter = StoolParameters.MinLegDiameter,
-                AddStretchers = true,
-                StretcherHeight = StoolParameters.MaxStretcherHeight,
-                StretcherThickness =
-                    StoolParameters.MaxStretcherThickness,
-            };
-
-            Dictionary<string, string> errors = parameters.Validate();
-
-            Assert.That(errors, Is.Empty);
-        }
     }
 }

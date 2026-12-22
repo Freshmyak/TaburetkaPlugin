@@ -41,6 +41,12 @@ namespace StressTesting
         private const string CpuFormat = "F1";
 
         /// <summary>
+        /// Минимальный остаток свободной физической памяти, ГБ.
+        /// При меньшем значении цикл останавливается.
+        /// </summary>
+        private const double MinFreeMemoryGb = 3.0;
+
+        /// <summary>
         /// Запускает цикл построения моделей.
         /// </summary>
         /// <param name="maxIterations">
@@ -54,6 +60,7 @@ namespace StressTesting
             var stopwatch = new Stopwatch();
             var computerInfo = new ComputerInfo();
             var cpuCounter = CreateCpuCounter();
+            bool stoppedByMemory = false;
 
             using (var writer = new StreamWriter(
                 logPath,
@@ -86,9 +93,18 @@ namespace StressTesting
                         elapsedSeconds,
                         usedMemory,
                         cpuLoad);
+                    builder.CloseDocument();
+
+                    if (GetFreeMemoryGb(computerInfo)
+                        < MinFreeMemoryGb)
+                    {
+                        stoppedByMemory = true;
+                        break;
+                    }
                 }
             }
 
+            WriteStopReason(stoppedByMemory);
             Console.WriteLine("Тестирование завершено.");
         }
 
@@ -137,6 +153,35 @@ namespace StressTesting
             double usedBytes = computerInfo.TotalPhysicalMemory
                 - computerInfo.AvailablePhysicalMemory;
             return usedBytes / BytesInGigabyte;
+        }
+
+        /// <summary>
+        /// Определяет объём свободной физической памяти.
+        /// </summary>
+        /// <param name="computerInfo">Сведения о компьютере.</param>
+        /// <returns>Свободная память, ГБ.</returns>
+        private static double GetFreeMemoryGb(
+            ComputerInfo computerInfo)
+        {
+            return computerInfo.AvailablePhysicalMemory
+                / BytesInGigabyte;
+        }
+
+        /// <summary>
+        /// Выводит причину досрочной остановки цикла.
+        /// </summary>
+        /// <param name="stoppedByMemory">
+        /// Признак остановки из-за нехватки памяти.
+        /// </param>
+        private static void WriteStopReason(bool stoppedByMemory)
+        {
+            if (stoppedByMemory)
+            {
+                Console.WriteLine(
+                    "Остановка: свободной физической памяти "
+                    + "осталось менее {0:F1} ГБ.",
+                    MinFreeMemoryGb);
+            }
         }
 
         /// <summary>

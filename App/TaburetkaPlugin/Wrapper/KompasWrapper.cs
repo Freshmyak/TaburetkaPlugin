@@ -133,6 +133,20 @@ namespace Wrapper
         }
 
         /// <summary>
+        /// Закрывает текущий документ, созданный обёрткой.
+        /// </summary>
+        public void CloseDocument()
+        {
+            if (_document != null)
+            {
+                _document.close();
+                _document = null;
+                _part = null;
+                _lastOperation = null;
+            }
+        }
+
+        /// <summary>
         /// Создаёт эскиз на указанной базовой плоскости.
         /// </summary>
         /// <param name="planeType">

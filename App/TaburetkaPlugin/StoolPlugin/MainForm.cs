@@ -63,16 +63,10 @@ namespace StoolPlugin
             Color.White;
 
         /// <summary>
-        /// Цвет строки состояния при наличии ошибок.
-        /// </summary>
-        private static readonly Color ErrorStatusColor =
-            Color.MistyRose;
-
-        /// <summary>
         /// Обычный цвет строки состояния.
         /// </summary>
         private static readonly Color NormalStatusColor =
-            SystemColors.Control;
+            Color.FromArgb(226, 236, 248);
 
         /// <summary>
         /// Модель параметров табуретки.
@@ -90,6 +84,7 @@ namespace StoolPlugin
         public MainForm()
         {
             InitializeComponent();
+            _statusStrip.BackColor = NormalStatusColor;
             _parameters = new StoolParameters();
             _builder = new StoolBuilder();
             LoadParametersToUI();
@@ -378,7 +373,7 @@ namespace StoolPlugin
             catch (Exception ex)
             {
                 _statusLabel.Text = KompasErrorStatusText;
-                _statusStrip.BackColor = ErrorStatusColor;
+                _statusStrip.BackColor = ErrorFieldColor;
                 MessageBox.Show(
                     "Не удалось построить модель: " + ex.Message,
                     BuildErrorTitle,
@@ -538,14 +533,14 @@ namespace StoolPlugin
             else if (errors.Count == 1)
             {
                 _statusLabel.Text = errors.Values.First();
-                _statusStrip.BackColor = ErrorStatusColor;
+                _statusStrip.BackColor = ErrorFieldColor;
             }
             else
             {
                 _statusLabel.Text =
                     $"Найдено ошибок: {errors.Count}. "
                     + $"Первая: {errors.Values.First()}";
-                _statusStrip.BackColor = ErrorStatusColor;
+                _statusStrip.BackColor = ErrorFieldColor;
             }
         }
     }
