@@ -12,6 +12,8 @@ namespace StressTesting
     /// <summary>
     /// Выполняет циклическое построение модели и записывает
     /// метрики ОЗУ и процессора в файл журнала.
+    /// Документы не закрываются, пока ресурсы ПК не будут
+    /// исчерпаны или не возникнет ошибка.
     /// </summary>
     public class StressTestRunner
     {
@@ -31,7 +33,7 @@ namespace StressTesting
         private const string ElapsedFormat = "F3";
 
         /// <summary>
-        /// Формат записи используемой памяти, ГБ.
+        /// Формат записи памяти, ГБ.
         /// </summary>
         private const string MemoryFormat = "F4";
 
@@ -41,13 +43,15 @@ namespace StressTesting
         private const string CpuFormat = "F1";
 
         /// <summary>
-        /// Минимальный остаток свободной физической памяти, ГБ.
-        /// При меньшем значении цикл останавливается.
+        /// Заголовок столбцов файла журнала.
         /// </summary>
-        private const double MinFreeMemoryGb = 3.0;
+        private const string LogHeader =
+            "# Итерация\tВремя, с\tЗанятая ОЗУ, ГБ\t"
+            + "Свободная ОЗУ, ГБ\tЦП, %";
 
         /// <summary>
-        /// Запускает цикл построения моделей.
+        /// Запускает цикл построения моделей до исчерпания
+        /// ресурсов ПК или до заданного числа итераций.
         /// </summary>
         /// <param name="maxIterations">
         /// Максимальное число итераций; 0 — без ограничения.
@@ -60,51 +64,69 @@ namespace StressTesting
             var stopwatch = new Stopwatch();
             var computerInfo = new ComputerInfo();
             var cpuCounter = CreateCpuCounter();
-            bool stoppedByMemory = false;
+            int iteration = 0;
+            int lastSuccessfulIteration = 0;
 
             using (var writer = new StreamWriter(
                 logPath,
                 false,
                 Encoding.UTF8))
             {
-                int iteration = 0;
-                while (maxIterations <= 0
-                    || iteration < maxIterations)
+                WriteStartInfo(writer, maxIterations);
+
+                try
                 {
-                    WriteHeaderOnce(writer, iteration);
-                    iteration++;
-                    double elapsedSeconds = BuildAndMeasure(
-                        builder,
-                        parameters,
-                        stopwatch);
-                    double usedMemory = GetUsedMemoryGb(
-                        computerInfo);
-                    double cpuLoad = ReadCpuLoad(cpuCounter);
-                    WriteIteration(
+                    while (maxIterations <= 0
+                        || iteration < maxIterations)
+                    {
+                        iteration++;
+                        double elapsedSeconds = BuildAndMeasure(
+                            builder,
+                            parameters,
+                            stopwatch);
+                        double usedMemory = GetUsedMemoryGb(
+                            computerInfo);
+                        double freeMemory = GetFreeMemoryGb(
+                            computerInfo);
+                        double cpuLoad = ReadCpuLoad(cpuCounter);
+                        WriteIteration(
+                            writer,
+                            iteration,
+                            elapsedSeconds,
+                            usedMemory,
+                            freeMemory,
+                            cpuLoad);
+                        lastSuccessfulIteration = iteration;
+                        Console.WriteLine(
+                            "Итерация {0}: {1:F3} с, ОЗУ {2:F3} ГБ "
+                            + "(свободно {3:F3} ГБ), ЦП {4:F1} %",
+                            iteration,
+                            elapsedSeconds,
+                            usedMemory,
+                            freeMemory,
+                            cpuLoad);
+                    }
+
+                    WriteFinishInfo(
                         writer,
                         iteration,
-                        elapsedSeconds,
-                        usedMemory,
-                        cpuLoad);
-                    Console.WriteLine(
-                        "Итерация {0}: {1:F3} с, {2:F3} ГБ, "
-                        + "{3:F1} %",
+                        lastSuccessfulIteration,
+                        null);
+                }
+                catch (Exception exception)
+                {
+                    WriteFinishInfo(
+                        writer,
                         iteration,
-                        elapsedSeconds,
-                        usedMemory,
-                        cpuLoad);
-                    builder.CloseDocument();
-
-                    if (GetFreeMemoryGb(computerInfo)
-                        < MinFreeMemoryGb)
-                    {
-                        stoppedByMemory = true;
-                        break;
-                    }
+                        lastSuccessfulIteration,
+                        exception);
+                    Console.WriteLine(
+                        "Остановка на итерации {0}: {1}",
+                        iteration,
+                        exception.Message);
                 }
             }
 
-            WriteStopReason(stoppedByMemory);
             Console.WriteLine("Тестирование завершено.");
         }
 
@@ -168,23 +190,6 @@ namespace StressTesting
         }
 
         /// <summary>
-        /// Выводит причину досрочной остановки цикла.
-        /// </summary>
-        /// <param name="stoppedByMemory">
-        /// Признак остановки из-за нехватки памяти.
-        /// </param>
-        private static void WriteStopReason(bool stoppedByMemory)
-        {
-            if (stoppedByMemory)
-            {
-                Console.WriteLine(
-                    "Остановка: свободной физической памяти "
-                    + "осталось менее {0:F1} ГБ.",
-                    MinFreeMemoryGb);
-            }
-        }
-
-        /// <summary>
         /// Считывает текущую загрузку процессора.
         /// </summary>
         /// <param name="counter">Счётчик загрузки процессора.</param>
@@ -195,20 +200,52 @@ namespace StressTesting
         }
 
         /// <summary>
-        /// Записывает строку заголовка при первом запуске.
+        /// Записывает сведения о запуске тестирования.
         /// </summary>
         /// <param name="writer">Писатель журнала.</param>
-        /// <param name="iteration">Номер текущей итерации.</param>
-        private static void WriteHeaderOnce(
+        /// <param name="maxIterations">
+        /// Максимальное число итераций; 0 — без ограничения.
+        /// </param>
+        private static void WriteStartInfo(
             StreamWriter writer,
-            int iteration)
+            int maxIterations)
         {
-            if (iteration == 0)
-            {
-                writer.WriteLine(
-                    "#\tВремя, с\tОЗУ, ГБ\tЦП, %");
-                writer.Flush();
-            }
+            var computerInfo = new ComputerInfo();
+            string iterationLimit = maxIterations > 0
+                ? maxIterations.ToString(
+                    CultureInfo.InvariantCulture)
+                : "без ограничения";
+
+            writer.WriteLine(
+                "# Нагрузочное тестирование плагина «Табуретка»");
+            writer.WriteLine(
+                "# Начало: {0:yyyy-MM-dd HH:mm:ss}",
+                DateTime.Now);
+            writer.WriteLine(
+                "# Параметры: H = 450 мм, W = 400 мм, D = 400 мм, "
+                + "d = 40 мм, t = 30 мм, ножки круглые, царги "
+                + "отключены");
+            writer.WriteLine(
+                "# Режим: документы не закрываются, проверка "
+                + "до предела ресурсов ПК");
+            writer.WriteLine(
+                "# Лимит итераций: {0}",
+                iterationLimit);
+            string environmentFormat =
+                "# ОС: {0} ({1}), процессорных потоков: {2}, "
+                + "всего ОЗУ: {3:F2} ГБ";
+            double totalMemoryGb =
+                computerInfo.TotalPhysicalMemory / BytesInGigabyte;
+            string environmentLine = string.Format(
+                CultureInfo.InvariantCulture,
+                environmentFormat,
+                computerInfo.OSFullName,
+                computerInfo.OSVersion,
+                Environment.ProcessorCount,
+                totalMemoryGb);
+            writer.WriteLine(environmentLine);
+            writer.WriteLine(LogHeader);
+            writer.Flush();
         }
 
         /// <summary>
@@ -218,17 +255,19 @@ namespace StressTesting
         /// <param name="iteration">Номер итерации.</param>
         /// <param name="elapsedSeconds">Время построения, с.</param>
         /// <param name="usedMemory">Занятая память, ГБ.</param>
+        /// <param name="freeMemory">Свободная память, ГБ.</param>
         /// <param name="cpuLoad">Загрузка процессора, %.</param>
         private static void WriteIteration(
             StreamWriter writer,
             int iteration,
             double elapsedSeconds,
             double usedMemory,
+            double freeMemory,
             double cpuLoad)
         {
             string line = string.Format(
                 CultureInfo.InvariantCulture,
-                "{0}\t{1}\t{2}\t{3}",
+                "{0}\t{1}\t{2}\t{3}\t{4}",
                 iteration,
                 elapsedSeconds.ToString(
                     ElapsedFormat,
@@ -236,10 +275,68 @@ namespace StressTesting
                 usedMemory.ToString(
                     MemoryFormat,
                     CultureInfo.InvariantCulture),
+                freeMemory.ToString(
+                    MemoryFormat,
+                    CultureInfo.InvariantCulture),
                 cpuLoad.ToString(
                     CpuFormat,
                     CultureInfo.InvariantCulture));
             writer.WriteLine(line);
+            writer.Flush();
+        }
+
+        /// <summary>
+        /// Записывает причину завершения цикла и сведения
+        /// о последней успешной итерации.
+        /// </summary>
+        /// <param name="writer">Писатель журнала.</param>
+        /// <param name="attemptedIteration">
+        /// Номер итерации, на которой произошла ошибка.
+        /// </param>
+        /// <param name="lastSuccessfulIteration">
+        /// Номер последней успешной итерации.
+        /// </param>
+        /// <param name="exception">
+        /// Исключение, остановившее цикл; null при штатном
+        /// завершении по лимиту итераций.
+        /// </param>
+        private static void WriteFinishInfo(
+            StreamWriter writer,
+            int attemptedIteration,
+            int lastSuccessfulIteration,
+            Exception exception)
+        {
+            if (exception == null)
+            {
+                string finishFormat =
+                    "# Завершение: достигнут лимит итераций; "
+                    + "последняя успешная итерация: {0}";
+                string finishLine = string.Format(
+                    CultureInfo.InvariantCulture,
+                    finishFormat,
+                    lastSuccessfulIteration);
+                writer.WriteLine(finishLine);
+            }
+            else
+            {
+                string message = exception.Message
+                    .Replace("\r", " ")
+                    .Replace("\n", " ");
+                string errorFormat =
+                    "# Остановка: {0} на итерации {1}; "
+                    + "последняя успешная итерация: {2}; "
+                    + "сообщение: {3}";
+                string errorType = exception.GetType().FullName;
+                string errorLine = string.Format(
+                    CultureInfo.InvariantCulture,
+                    errorFormat,
+                    errorType,
+                    attemptedIteration,
+                    lastSuccessfulIteration,
+                    message);
+                writer.WriteLine(errorLine);
+            }
+
             writer.Flush();
         }
     }

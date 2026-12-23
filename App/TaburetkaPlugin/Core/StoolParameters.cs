@@ -289,33 +289,27 @@ namespace Core
 
         /// <summary>
         /// Получает длину царги вдоль оси X, мм.
-        /// Для круглых ножек царга доходит до центра
-        /// соседней ножки, для квадратных - до её
-        /// внешней грани.
+        /// Длина равна шагу массива ножек по оси X и не
+        /// зависит от формы сечения ножек.
         /// </summary>
         public double StretcherLengthX
         {
             get
             {
-                return LegSection == LegSectionShape.Round
-                    ? ArrayStepX
-                    : ArrayStepX + LegDiameter;
+                return ArrayStepX;
             }
         }
 
         /// <summary>
         /// Получает длину царги вдоль оси Y, мм.
-        /// Для круглых ножек царга доходит до центра
-        /// соседней ножки, для квадратных - до её
-        /// внешней грани.
+        /// Длина равна шагу массива ножек по оси Y и не
+        /// зависит от формы сечения ножек.
         /// </summary>
         public double StretcherLengthY
         {
             get
             {
-                return LegSection == LegSectionShape.Round
-                    ? ArrayStepY
-                    : ArrayStepY + LegDiameter;
+                return ArrayStepY;
             }
         }
 

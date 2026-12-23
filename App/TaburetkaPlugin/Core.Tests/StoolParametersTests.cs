@@ -76,27 +76,33 @@ namespace Core.Tests
 
         /// <summary>
         /// Ожидаемая длина царги вдоль оси X для
-        /// круглых ножек между центрами, мм.
+        /// контрольного примера 400 × 350 мм, мм.
         /// </summary>
-        private const double ExpectedRoundStretcherLengthX = 320.0;
+        private const double ExpectedStretcherLengthX = 320.0;
 
         /// <summary>
         /// Ожидаемая длина царги вдоль оси Y для
-        /// круглых ножек между центрами, мм.
+        /// контрольного примера 400 × 350 мм, мм.
         /// </summary>
-        private const double ExpectedRoundStretcherLengthY = 280.0;
+        private const double ExpectedStretcherLengthY = 280.0;
 
         /// <summary>
-        /// Ожидаемая длина царги вдоль оси X для
-        /// квадратных ножек, мм.
+        /// Ожидаемая длина царги для стандартного
+        /// сиденья 400 × 400 мм, мм.
         /// </summary>
-        private const double ExpectedSquareStretcherLengthX = 360.0;
+        private const double ExpectedStandardStretcherLength = 320.0;
 
         /// <summary>
-        /// Ожидаемая длина царги вдоль оси Y для
-        /// квадратных ножек, мм.
+        /// Ожидаемая длина царги для минимального
+        /// сиденья 350 × 350 мм, мм.
         /// </summary>
-        private const double ExpectedSquareStretcherLengthY = 320.0;
+        private const double ExpectedMinStretcherLength = 280.0;
+
+        /// <summary>
+        /// Ожидаемая длина царги для максимального
+        /// сиденья 450 × 450 мм, мм.
+        /// </summary>
+        private const double ExpectedMaxStretcherLength = 360.0;
 
         /// <summary>
         /// Высота для проверки зависимости размера ножки, мм.
@@ -205,10 +211,10 @@ namespace Core.Tests
                     Is.EqualTo(ExpectedCenterOffsetY));
                 Assert.That(
                     parameters.StretcherLengthX,
-                    Is.EqualTo(ExpectedRoundStretcherLengthX));
+                    Is.EqualTo(ExpectedStretcherLengthX));
                 Assert.That(
                     parameters.StretcherLengthY,
-                    Is.EqualTo(ExpectedRoundStretcherLengthY));
+                    Is.EqualTo(ExpectedStretcherLengthY));
             });
         }
 
@@ -562,18 +568,25 @@ namespace Core.Tests
         }
 
         /// <summary>
-        /// Проверяет, что для круглых ножек длина царг
-        /// равна расстоянию между центрами соседних ножек.
+        /// Проверяет, что для стандартного сиденья 400 × 400 мм
+        /// длины царг равны шагу массива при любой форме ножек.
         /// </summary>
+        /// <param name="legSection">Форма сечения ножек.</param>
         [TestCase(
-            TestName = "Длина царг: круглые ножки до центра")]
-        public void StretcherLengths_RoundLegs_EndAtLegCenter()
+            LegSectionShape.Round,
+            TestName = "Длина царг: 400 × 400, круглые ножки")]
+        [TestCase(
+            LegSectionShape.Square,
+            TestName = "Длина царг: 400 × 400, квадратные ножки")]
+        public void StretcherLengths_StandardSeat_EqualArrayStep(
+            LegSectionShape legSection)
         {
             var parameters = new StoolParameters
             {
-                LegSection = LegSectionShape.Round,
+                LegSection = legSection,
                 SeatWidth = TestWidth,
-                SeatDepth = TestDepth,
+                SeatDepth = TestWidth,
+                LegDiameter = TestLegDiameter,
             };
 
             Assert.Multiple(() =>
@@ -586,45 +599,92 @@ namespace Core.Tests
                     Is.EqualTo(parameters.ArrayStepY));
                 Assert.That(
                     parameters.StretcherLengthX,
-                    Is.EqualTo(ExpectedRoundStretcherLengthX));
+                    Is.EqualTo(ExpectedStandardStretcherLength));
                 Assert.That(
                     parameters.StretcherLengthY,
-                    Is.EqualTo(ExpectedRoundStretcherLengthY));
+                    Is.EqualTo(ExpectedStandardStretcherLength));
             });
         }
 
         /// <summary>
-        /// Проверяет, что для квадратных ножек длина царг
-        /// включает размер ножки, как и ранее.
+        /// Проверяет, что для минимального сиденья 350 × 350 мм
+        /// и d = 33,4 мм длины царг равны 280 мм при любой
+        /// форме ножек.
         /// </summary>
+        /// <param name="legSection">Форма сечения ножек.</param>
         [TestCase(
-            TestName =
-                "Длина царг: квадратные ножки до грани")]
-        public void StretcherLengths_SquareLegs_IncludeLegSize()
+            LegSectionShape.Round,
+            TestName = "Длина царг: 350 × 350, круглые ножки")]
+        [TestCase(
+            LegSectionShape.Square,
+            TestName = "Длина царг: 350 × 350, квадратные ножки")]
+        public void StretcherLengths_MinimalSeat_EqualArrayStep(
+            LegSectionShape legSection)
         {
             var parameters = new StoolParameters
             {
-                LegSection = LegSectionShape.Square,
-                SeatWidth = TestWidth,
-                SeatDepth = TestDepth,
+                LegSection = legSection,
+                StoolHeight = StoolParameters.MinStoolHeight,
+                SeatWidth = StoolParameters.MinSeatWidth,
+                SeatDepth = StoolParameters.MinSeatDepth,
+                LegDiameter = StoolParameters.MinLegDiameter,
             };
 
             Assert.Multiple(() =>
             {
                 Assert.That(
                     parameters.StretcherLengthX,
-                    Is.EqualTo(
-                        parameters.ArrayStepX + TestLegDiameter));
+                    Is.EqualTo(parameters.ArrayStepX));
                 Assert.That(
                     parameters.StretcherLengthY,
-                    Is.EqualTo(
-                        parameters.ArrayStepY + TestLegDiameter));
+                    Is.EqualTo(parameters.ArrayStepY));
                 Assert.That(
                     parameters.StretcherLengthX,
-                    Is.EqualTo(ExpectedSquareStretcherLengthX));
+                    Is.EqualTo(ExpectedMinStretcherLength));
                 Assert.That(
                     parameters.StretcherLengthY,
-                    Is.EqualTo(ExpectedSquareStretcherLengthY));
+                    Is.EqualTo(ExpectedMinStretcherLength));
+            });
+        }
+
+        /// <summary>
+        /// Проверяет, что для максимального сиденья 450 × 450 мм
+        /// и d = 50 мм длины царг равны 360 мм при любой
+        /// форме ножек.
+        /// </summary>
+        /// <param name="legSection">Форма сечения ножек.</param>
+        [TestCase(
+            LegSectionShape.Round,
+            TestName = "Длина царг: 450 × 450, круглые ножки")]
+        [TestCase(
+            LegSectionShape.Square,
+            TestName = "Длина царг: 450 × 450, квадратные ножки")]
+        public void StretcherLengths_MaximalSeat_EqualArrayStep(
+            LegSectionShape legSection)
+        {
+            var parameters = new StoolParameters
+            {
+                LegSection = legSection,
+                StoolHeight = StoolParameters.MaxStoolHeight,
+                SeatWidth = StoolParameters.MaxSeatWidth,
+                SeatDepth = StoolParameters.MaxSeatDepth,
+                LegDiameter = StoolParameters.MaxLegDiameter,
+            };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(
+                    parameters.StretcherLengthX,
+                    Is.EqualTo(parameters.ArrayStepX));
+                Assert.That(
+                    parameters.StretcherLengthY,
+                    Is.EqualTo(parameters.ArrayStepY));
+                Assert.That(
+                    parameters.StretcherLengthX,
+                    Is.EqualTo(ExpectedMaxStretcherLength));
+                Assert.That(
+                    parameters.StretcherLengthY,
+                    Is.EqualTo(ExpectedMaxStretcherLength));
             });
         }
     }
