@@ -525,6 +525,7 @@ namespace StoolPlugin
                     : NormalFieldColor;
             }
 
+
             if (errors.Count == 0)
             {
                 _statusLabel.Text = DefaultStatusText;
