@@ -3,10 +3,6 @@ namespace Core.Tests
     using System.Collections.Generic;
     using NUnit.Framework;
 
-    //TODO: В модульных тестах не надо ставить XML комментарии, т.к. его части отдельно не вызываются, комментарии ставятся только к общим вызываемым частям (константам, например). Для самих тестов достаточно TestName.
-    /// <summary>
-    /// Модульные тесты бизнес-логики класса StoolParameters.
-    /// </summary>
     [TestFixture]
     public class StoolParametersTests
     {
@@ -122,9 +118,6 @@ namespace Core.Tests
         /// </summary>
         private const double DependentSmallSize = 35.0;
 
-        /// <summary>
-        /// Проверяет значения по умолчанию при создании объекта.
-        /// </summary>
         [TestCase(
             TestName = "Конструктор: значения по умолчанию",
             Description = "Проверяет поля после создания объекта.")]
@@ -171,9 +164,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет вычисляемые свойства модели.
-        /// </summary>
         [TestCase(
             TestName = "Свойства: расчёт размеров и смещений",
             Description = "Сверяет вычисляемые размеры модели.")]
@@ -219,14 +209,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет граничные допустимые значения параметров.
-        /// </summary>
-        /// <param name="height">Высота табуретки, мм.</param>
-        /// <param name="width">Ширина сиденья, мм.</param>
-        /// <param name="depth">Глубина сиденья, мм.</param>
-        /// <param name="legSize">Размер ножки, мм.</param>
-        /// <param name="thickness">Толщина сиденья, мм.</param>
         [TestCase(
             StoolParameters.MinStoolHeight,
             StoolParameters.MinSeatWidth,
@@ -262,10 +244,6 @@ namespace Core.Tests
             Assert.That(errors, Is.Empty);
         }
 
-        /// <summary>
-        /// Проверяет ошибку при выходе высоты за диапазон.
-        /// </summary>
-        /// <param name="height">Некорректная высота, мм.</param>
         [TestCase(
             StoolParameters.MinStoolHeight - OutOfRangeStep,
             TestName = "Высота: ниже минимума")]
@@ -288,10 +266,6 @@ namespace Core.Tests
                 Is.True);
         }
 
-        /// <summary>
-        /// Проверяет ошибку при выходе ширины за диапазон.
-        /// </summary>
-        /// <param name="width">Некорректная ширина, мм.</param>
         [TestCase(
             StoolParameters.MinSeatWidth - OutOfRangeStep,
             TestName = "Ширина: ниже минимума")]
@@ -314,10 +288,6 @@ namespace Core.Tests
                 Is.True);
         }
 
-        /// <summary>
-        /// Проверяет ошибку при выходе глубины за диапазон.
-        /// </summary>
-        /// <param name="depth">Некорректная глубина, мм.</param>
         [TestCase(
             StoolParameters.MinSeatDepth - OutOfRangeStep,
             TestName = "Глубина: ниже минимума")]
@@ -340,10 +310,6 @@ namespace Core.Tests
                 Is.True);
         }
 
-        /// <summary>
-        /// Проверяет ошибку диапазона круглой ножки.
-        /// </summary>
-        /// <param name="legSize">Некорректный диаметр, мм.</param>
         [TestCase(
             StoolParameters.MinLegDiameter - OutOfRangeStep,
             TestName = "Круглая ножка: диаметр ниже минимума")]
@@ -372,9 +338,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет формулировку ошибки для квадратной ножки.
-        /// </summary>
         [TestCase(
             TestName = "Квадратная ножка: сторона вне диапазона")]
         public void Validate_SquareLegOutOfRange_ReturnsSideError()
@@ -400,11 +363,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет ошибку при выходе толщины сиденья
-        /// за диапазон.
-        /// </summary>
-        /// <param name="thickness">Некорректная толщина, мм.</param>
         [TestCase(
             StoolParameters.MinSeatThickness - OutOfRangeStep,
             TestName = "Толщина сиденья: ниже минимума")]
@@ -427,10 +385,6 @@ namespace Core.Tests
                 Is.True);
         }
 
-        /// <summary>
-        /// Проверяет зависимость d ≥ H / 12 при допустимом
-        /// диапазоне d.
-        /// </summary>
         [TestCase(
             TestName = "Зависимость d ≥ H/12: размер ножки мал")]
         public void Validate_DependentConstraint_ReturnsLegError()
@@ -461,10 +415,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет, что при выключенных царгах их поля
-        /// не валидируются.
-        /// </summary>
         [TestCase(
             TestName = "Царги отключены: поля царг не проверяются")]
         public void Validate_StretchersDisabled_SkipsStretcherRanges()
@@ -485,11 +435,6 @@ namespace Core.Tests
             Assert.That(errors, Is.Empty);
         }
 
-        /// <summary>
-        /// Проверяет граничные допустимые значения царг.
-        /// </summary>
-        /// <param name="height">Высота царги, мм.</param>
-        /// <param name="thickness">Толщина царги, мм.</param>
         [TestCase(
             StoolParameters.MinStretcherHeight,
             StoolParameters.MinStretcherThickness,
@@ -514,10 +459,6 @@ namespace Core.Tests
             Assert.That(errors, Is.Empty);
         }
 
-        /// <summary>
-        /// Проверяет ошибку диапазона высоты царги.
-        /// </summary>
-        /// <param name="height">Некорректная высота, мм.</param>
         [TestCase(
             StoolParameters.MinStretcherHeight - OutOfRangeStep,
             TestName = "Царги: высота ниже минимума")]
@@ -541,10 +482,6 @@ namespace Core.Tests
                 Is.True);
         }
 
-        /// <summary>
-        /// Проверяет ошибку диапазона толщины царги.
-        /// </summary>
-        /// <param name="thickness">Некорректная толщина, мм.</param>
         [TestCase(
             StoolParameters.MinStretcherThickness - OutOfRangeStep,
             TestName = "Царги: толщина ниже минимума")]
@@ -568,11 +505,6 @@ namespace Core.Tests
                 Is.True);
         }
 
-        /// <summary>
-        /// Проверяет, что для стандартного сиденья 400 × 400 мм
-        /// длины царг равны шагу массива при любой форме ножек.
-        /// </summary>
-        /// <param name="legSection">Форма сечения ножек.</param>
         [TestCase(
             LegSectionShape.Round,
             TestName = "Длина царг: 400 × 400, круглые ножки")]
@@ -607,12 +539,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет, что для минимального сиденья 350 × 350 мм
-        /// и d = 33,4 мм длины царг равны 280 мм при любой
-        /// форме ножек.
-        /// </summary>
-        /// <param name="legSection">Форма сечения ножек.</param>
         [TestCase(
             LegSectionShape.Round,
             TestName = "Длина царг: 350 × 350, круглые ножки")]
@@ -648,12 +574,6 @@ namespace Core.Tests
             });
         }
 
-        /// <summary>
-        /// Проверяет, что для максимального сиденья 450 × 450 мм
-        /// и d = 50 мм длины царг равны 360 мм при любой
-        /// форме ножек.
-        /// </summary>
-        /// <param name="legSection">Форма сечения ножек.</param>
         [TestCase(
             LegSectionShape.Round,
             TestName = "Длина царг: 450 × 450, круглые ножки")]

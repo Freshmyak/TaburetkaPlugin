@@ -67,6 +67,14 @@ namespace Wrapper
         }
 
         /// <summary>
+        /// Закрывает последнюю построенную модель.
+        /// </summary>
+        public void CloseDocument()
+        {
+            _wrapper?.CloseDocument();
+        }
+
+        /// <summary>
         /// Возвращает обёртку API, создавая её при первом
         /// обращении.
         /// </summary>

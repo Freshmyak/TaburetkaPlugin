@@ -128,8 +128,29 @@ namespace Wrapper
         public void CreateDocument()
         {
             _document = _kompas.Document3D();
-            _document.Create(false, true);
+            if (!_document.Create(false, true))
+            {
+                throw new InvalidOperationException(
+                    "КОМПАС отклонил операцию _document.Create");
+            }
+
             _part = _document.GetPart(TopPartIndex);
+        }
+
+        /// <summary>
+        /// Закрывает созданный документ без сохранения.
+        /// </summary>
+        public void CloseDocument()
+        {
+            if (_document != null && !_document.close())
+            {
+                throw new InvalidOperationException(
+                    "Не удалось закрыть документ КОМПАСа.");
+            }
+
+            _lastOperation = null;
+            _part = null;
+            _document = null;
         }
 
         /// <summary>
@@ -146,7 +167,12 @@ namespace Wrapper
             dynamic sketchDef = sketchEntity.GetDefinition();
             dynamic basePlane = _part.GetDefaultEntity(planeType);
             sketchDef.SetPlane(basePlane);
-            sketchEntity.Create();
+            if (!sketchEntity.Create())
+            {
+                throw new InvalidOperationException(
+                    "КОМПАС отклонил операцию sketchEntity.Create");
+            }
+
             return sketchEntity;
         }
 
@@ -200,7 +226,12 @@ namespace Wrapper
                 SideParamAngle,
                 SideParamDraft);
             extrDef.SetSketch(sketch);
-            extrEntity.Create();
+            if (!extrEntity.Create())
+            {
+                throw new InvalidOperationException(
+                    "КОМПАС отклонил операцию extrEntity.Create");
+            }
+
             _lastOperation = extrEntity;
         }
 
@@ -295,7 +326,11 @@ namespace Wrapper
             ksEntityCollection opArray =
                 (ksEntityCollection)arrayDef.OperationArray();
             opArray.Add(_lastOperation);
-            arrayEntity.Create();
+            if (!arrayEntity.Create())
+            {
+                throw new InvalidOperationException(
+                    "КОМПАС отклонил операцию arrayEntity.Create");
+            }
         }
 
         /// <summary>
@@ -350,7 +385,12 @@ namespace Wrapper
                 SideParamAngle,
                 SideParamDraft);
             bossDef.SetSketch(sketch);
-            bossEntity.Create();
+            if (!bossEntity.Create())
+            {
+                throw new InvalidOperationException(
+                    "КОМПАС отклонил операцию bossEntity.Create");
+            }
+
             _lastOperation = bossEntity;
         }
     }

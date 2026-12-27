@@ -11,57 +11,32 @@ namespace StressTesting
     internal static class Program
     {
         /// <summary>
-        /// Аргумент командной строки с числом итераций.
-        /// Ноль означает бесконечный цикл.
+        /// Запускает серию построений. Ноль снимает лимит.
         /// </summary>
-        private const int MaxIterationsArgument = 0;
-
-        /// <summary>
-        /// Имя файла с результатами тестирования.
-        /// </summary>
-        private const string LogFileName = "log.txt";
-
-        /// <summary>
-        /// Запускает нагрузочное тестирование.
-        /// </summary>
-        /// <param name="args">
-        /// Необязательное число итераций; 0 — без ограничения.
-        /// </param>
+        /// <param name="args">Количество и необязательный режим keep.</param>
+        [STAThread]
         private static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
-            int maxIterations = ReadMaxIterations(args);
+            int count = 10;
+            if (args.Length > 2
+                || (args.Length == 2 && args[1] != "keep")
+                || (args.Length > 0 && !int.TryParse(
+                    args[0], NumberStyles.None, CultureInfo.InvariantCulture, out count)))
+            {
+                Console.WriteLine("StressTesting.exe [число] [keep]");
+                Environment.ExitCode = 2;
+                return;
+            }
+
+            bool keepOpen = args.Length == 2;
+            string name = DateTime.Now.ToString(
+                "yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
             string logPath = Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
-                LogFileName);
-
-            var runner = new StressTestRunner();
-            runner.Run(maxIterations, logPath);
-        }
-
-        /// <summary>
-        /// Разбирает первый аргумент командной строки.
-        /// </summary>
-        /// <param name="args">Аргументы командной строки.</param>
-        /// <returns>Число итераций или 0 (без ограничения).</returns>
-        private static int ReadMaxIterations(string[] args)
-        {
-            if (args == null || args.Length <= MaxIterationsArgument)
-            {
-                return 0;
-            }
-
-            if (int.TryParse(
-                args[MaxIterationsArgument],
-                NumberStyles.Integer,
-                CultureInfo.InvariantCulture,
-                out int value)
-                && value > 0)
-            {
-                return value;
-            }
-
-            return 0;
+                name + (keepOpen ? "_keep.txt" : "_close.txt"));
+            Console.WriteLine(logPath);
+            new StressTestRunner().Run(count, logPath, keepOpen);
         }
     }
 }

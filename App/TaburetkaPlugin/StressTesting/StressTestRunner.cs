@@ -12,8 +12,7 @@ namespace StressTesting
     /// <summary>
     /// Выполняет циклическое построение модели и записывает
     /// метрики ОЗУ и процессора в файл журнала.
-    /// Документы не закрываются, пока ресурсы ПК не будут
-    /// исчерпаны или не возникнет ошибка.
+    /// По умолчанию закрывает каждую построенную модель.
     /// </summary>
     public class StressTestRunner
     {
@@ -47,7 +46,7 @@ namespace StressTesting
         /// </summary>
         private const string LogHeader =
             "# Итерация\tВремя, с\tЗанятая ОЗУ, ГБ\t"
-            + "Свободная ОЗУ, ГБ\tЦП, %";
+            + "Свободная ОЗУ, ГБ\tЦП, %\tКОМПАС (рабочий набор), ГБ";
 
         /// <summary>
         /// Запускает цикл построения моделей до исчерпания
@@ -57,13 +56,15 @@ namespace StressTesting
         /// Максимальное число итераций; 0 — без ограничения.
         /// </param>
         /// <param name="logPath">Путь к файлу журнала.</param>
-        public void Run(int maxIterations, string logPath)
+        /// <param name="keepOpen">Оставлять документы открытыми.</param>
+        public void Run(int maxIterations, string logPath, bool keepOpen)
         {
             var builder = new StoolBuilder();
             var parameters = new StoolParameters();
             var stopwatch = new Stopwatch();
             var computerInfo = new ComputerInfo();
-            var cpuCounter = CreateCpuCounter();
+            using var cpuCounter = CreateCpuCounter();
+            var duration = Stopwatch.StartNew();
             int iteration = 0;
             int lastSuccessfulIteration = 0;
 
@@ -72,18 +73,40 @@ namespace StressTesting
                 false,
                 Encoding.UTF8))
             {
-                WriteStartInfo(writer, maxIterations);
+                WriteStartInfo(writer, maxIterations, keepOpen);
 
                 try
                 {
                     while (maxIterations <= 0
                         || iteration < maxIterations)
                     {
+                        if (duration.Elapsed.TotalHours >= 5
+                            || GetFreeMemoryGb(computerInfo) < 3
+                            || File.Exists(logPath + ".stop"))
+                        {
+                            string reason = duration.Elapsed.TotalHours >= 5
+                                ? "лимит времени 5 ч"
+                                : File.Exists(logPath + ".stop")
+                                    ? "остановка оператором"
+                                    : "свободно менее 3 ГБ";
+                            writer.WriteLine(
+                                "# Завершение: {0}, итераций {1}, время {2}",
+                                reason,
+                                lastSuccessfulIteration,
+                                duration.Elapsed);
+                            return;
+                        }
+
                         iteration++;
                         double elapsedSeconds = BuildAndMeasure(
                             builder,
                             parameters,
                             stopwatch);
+                        if (!keepOpen)
+                        {
+                            builder.CloseDocument();
+                        }
+
                         double usedMemory = GetUsedMemoryGb(
                             computerInfo);
                         double freeMemory = GetFreeMemoryGb(
@@ -115,6 +138,7 @@ namespace StressTesting
                 }
                 catch (Exception exception)
                 {
+                    Environment.ExitCode = 1;
                     WriteFinishInfo(
                         writer,
                         iteration,
@@ -206,9 +230,11 @@ namespace StressTesting
         /// <param name="maxIterations">
         /// Максимальное число итераций; 0 — без ограничения.
         /// </param>
+        /// <param name="keepOpen">Оставлять документы открытыми.</param>
         private static void WriteStartInfo(
             StreamWriter writer,
-            int maxIterations)
+            int maxIterations,
+            bool keepOpen)
         {
             var computerInfo = new ComputerInfo();
             string iterationLimit = maxIterations > 0
@@ -225,9 +251,9 @@ namespace StressTesting
                 "# Параметры: H = 450 мм, W = 400 мм, D = 400 мм, "
                 + "d = 40 мм, t = 30 мм, ножки круглые, царги "
                 + "отключены");
-            writer.WriteLine(
-                "# Режим: документы не закрываются, проверка "
-                + "до предела ресурсов ПК");
+            writer.WriteLine(keepOpen
+                ? "# Режим: документы остаются открытыми"
+                : "# Режим: закрытие перед замером ОЗУ");
             writer.WriteLine(
                 "# Лимит итераций: {0}",
                 iterationLimit);
@@ -244,6 +270,7 @@ namespace StressTesting
                 Environment.ProcessorCount,
                 totalMemoryGb);
             writer.WriteLine(environmentLine);
+            writer.WriteLine("# До 5 ч, резерв 3 ГБ. Н/Д при числе процессов КОМПАСа, отличном от одного.");
             writer.WriteLine(LogHeader);
             writer.Flush();
         }
@@ -281,7 +308,29 @@ namespace StressTesting
                 cpuLoad.ToString(
                     CpuFormat,
                     CultureInfo.InvariantCulture));
-            writer.WriteLine(line);
+            var processes = Process.GetProcessesByName("KOMPAS");
+            string memory = "Н/Д";
+            try
+            {
+                if (processes.Length == 1)
+                {
+                    double gb = processes[0].WorkingSet64 / BytesInGigabyte;
+                    memory = gb.ToString(MemoryFormat, CultureInfo.InvariantCulture);
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                memory = "Н/Д";
+            }
+            finally
+            {
+                foreach (var process in processes)
+                {
+                    process.Dispose();
+                }
+            }
+
+            writer.WriteLine(line + "\t" + memory);
             writer.Flush();
         }
 
