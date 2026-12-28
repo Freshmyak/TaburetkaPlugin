@@ -80,12 +80,12 @@ namespace StressTesting
                     while (maxIterations <= 0
                         || iteration < maxIterations)
                     {
-                        if (duration.Elapsed.TotalHours >= 5
+                        if (duration.Elapsed.TotalHours >= 7
                             || GetFreeMemoryGb(computerInfo) < 3
                             || File.Exists(logPath + ".stop"))
                         {
-                            string reason = duration.Elapsed.TotalHours >= 5
-                                ? "лимит времени 5 ч"
+                            string reason = duration.Elapsed.TotalHours >= 7
+                                ? "лимит времени 7 ч"
                                 : File.Exists(logPath + ".stop")
                                     ? "остановка оператором"
                                     : "свободно менее 3 ГБ";
